@@ -3,7 +3,7 @@ from tkinter import *
 
 class Game:
     def __init__(self):
-        self.board = [[None] * 6 + [Knight('white', (6, 0))] + [King('white', (7, 0))]] + [[None] * 8] * 8
+        self.board = [[None] * 5 + [Rook('white', (5, 0))] + [Knight('white', (6, 0))] + [King('white', (7, 0))]] + [[None] * 8] * 8
         self.circles = []
         self.pieces = []
         self.show()
@@ -46,9 +46,10 @@ class Game:
 
     def move_piece(self, cord1, cord2):
         print(*cord1, '\n', *cord2)
+        print(self.board[cord1[1]][cord1[0]], 'checking')
         self.board[cord2[1]][cord2[0]] = self.board[cord1[1]][cord1[0]]
+        self.board[cord2[1]][cord2[0]].cords = tuple(cord2)
         self.board[cord1[1]][cord1[0]] = None
-        self.board[cord2[1]][cord2[0]].cords = (cord2[0], cord2[1])
         print(self.board[cord2[1]][cord2[0]].cords)
 
     def show(self):
@@ -60,8 +61,6 @@ class Game:
                     self.pieces.append(canvas.create_text(*map(lambda x: (x + 0.5) * sq_size, square.cords),
                                                           text=square.shape, fill=square.color,
                                                           font=('New Times Roman', int(sq_size * 0.70))))
-        for line in self.board:
-            print(*map(str, line))
 
 class Piece(ABC):
     def __init__(self, color, cords, shape):
@@ -120,6 +119,19 @@ class Knight(Piece):
             if self.cords[0] - 1 > -1:
                 res.append((self.cords[0] - 1, self.cords[1] - 2))
         print(res)
+        return res
+
+class Rook(Piece):
+    def __init__(self, color, cords):
+        super().__init__(color, cords, '♜')
+
+    def get_moves(self) -> list[tuple]:
+        res = []
+        for i in range(8):
+            if i != self.cords[0]:
+                res.append((i, self.cords[1]))
+            if i != self.cords[1]:
+                res.append((self.cords[0], i))
         return res
 
 tk = Tk()
